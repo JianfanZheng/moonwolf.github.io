@@ -21,7 +21,7 @@ node test.cjs
 
 ## 运行方式
 
-- GitHub Pages 从 main 分支根目录提供 index.html。部署独立 Worker 前，入口保留原联网版跳转。
+- GitHub Pages 从 main 分支根目录提供 index.html。手机网页直接请求独立 Cloudflare Worker，接口根地址见 api-origin.txt。
 - online.html 为手机界面模板。worker.mjs 负责校验跨域请求，judge.mjs 负责房间、发牌和游戏逻辑。数据库使用 Cloudflare D1，房间在最后一次变更 24 小时后过期。不同后端的房间互不相通。
 - dist/index.html 是独立的单机传递版，也提供构建所需的基础样式和场景。可直接用浏览器打开。
 - qrcode.js 使用 Kazuhiko Arase 的 QR Code Generator（MIT），保留原作者声明。

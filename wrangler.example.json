@@ -1,0 +1,8 @@
+{
+ "name":"moonwolf-judge-jfz",
+ "main":"worker.mjs",
+ "compatibility_date":"2025-09-01",
+ "workers_dev":true,
+ "preview_urls":false,
+ "d1_databases":[{"binding":"DB","database_name":"moonwolf-rooms-jfz","database_id":"REPLACE_WITH_D1_UUID","migrations_dir":"drizzle"}]
+}

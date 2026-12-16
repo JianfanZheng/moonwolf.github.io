@@ -1,13 +1,19 @@
 import {DatabaseSync} from 'node:sqlite'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import app from './dist/server/index.js'
+import app from './worker.mjs'
+const origin='https://jianfanzheng.github.io'
+const endpoint='https://local/api/room'
+const pre=await app.fetch(new Request(endpoint,{method:'OPTIONS',headers:{Origin:origin}}))
+assert.equal(pre.status,204)
+assert.equal(pre.headers.get('access-control-allow-origin'),origin)
+assert.equal((await app.fetch(new Request(endpoint,{method:'OPTIONS',headers:{Origin:'https://example.org'}}))).status,403)
 const db=new DatabaseSync(':memory:')
 db.exec(fs.readFileSync('drizzle/0000_rooms.sql','utf8'))
 const env={DB:{prepare(sql){return {bind(...args){let q=db.prepare(sql);return {first:()=>q.get(...args),run:()=>({meta:q.run(...args)})}}}}}}
 let code
 async function call(i,op='poll',extra={}){let b={id:String(i).padStart(32,'0'),code,op,...extra}
-return (await app.fetch(new Request('https://local/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),env)).json()}
+return (await app.fetch(new Request('https://local/api/room',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(b)}),env)).json()}
 for(let board of [0,1,2,3,4])for(let n of board===4?[6,7,8,9,10,11,12]:board?[12]:[6,7,8,9,10,11,12,13,14,15]){
 code=(await call(0,'create',{n,board})).code
 let ids=Array.from({length:n},(_,i)=>i)

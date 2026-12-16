@@ -1,0 +1,9 @@
+dist/server/
+dist/.openai/
+dist/drizzle/
+
+.openai/
+.env*
+.dev.vars*
+.wrangler/
+node_modules/

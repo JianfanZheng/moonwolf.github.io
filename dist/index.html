@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081820"><title>月隐 · 狼人杀</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06131a;color:#edf4ee;font:16px/1.6 system-ui,sans-serif}main{max-width:560px;margin:auto;min-height:100svh;background:#0a1c23;padding-bottom:30px}header{display:flex;align-items:center;justify-content:space-between;padding:17px 5%;position:absolute;top:0;width:100%;z-index:1}button{font:inherit;cursor:pointer;border:0;color:inherit;background:transparent;padding:9px;touch-action:manipulation}button:active{transform:scale(.97)}button:disabled{opacity:.35}header button,.muted,small{color:#b4c9c9;font-size:14px}header b{letter-spacing:3px;color:#f4daa5}section{position:relative}svg{display:block;width:100%}h1,h2,h3,p{margin:0}h1,h2{font-family:"Songti SC",SimSun,serif}h1{font-size:clamp(38px,11vw,60px);letter-spacing:5px;line-height:1.4;text-shadow:0 2px 15px #031721}aside{position:absolute;top:36%;left:6%}aside div{color:#edd5a1;letter-spacing:3px;font-size:14px}article{padding:0 6%;position:relative;margin-top:-3%}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.step{display:flex;align-items:center;gap:18px}.step button,.option{border:1px solid #416167;border-radius:12px;background:#142d35;min-width:44px;height:44px;padding:0;font-size:23px}.step b{font-size:26px;min-width:35px;text-align:center}.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 21px}.card{background:linear-gradient(#203c44,#10262f);border:1px solid #324f57;border-radius:13px;text-align:center;padding:13px 0;font-size:14px}.card svg{width:52px;margin:0 auto 7px}.card:first-child{background:linear-gradient(#462e37,#28222a);border-color:#69414a}.line{border-top:1px solid #274149;padding:17px 0}.primary{display:block;background:linear-gradient(110deg,#ffe7b1,#e6be79);font-weight:700;color:#22251f;padding:14px;width:100%;border-radius:14px;margin:15px 0 8px;font-size:18px;letter-spacing:2px}.switch{border-radius:30px;width:50px;background:#42575a;padding:4px}.switch:before{content:"";display:block;width:23px;height:23px;border-radius:100%;background:white}.on{background:#55b7a8}.on:before{margin-left:auto}.center{text-align:center}.play{padding:25px 6%;text-align:center}.play h2{font-size:32px;margin:10px 0;color:#f7db9e}.play p{margin:14px 0;white-space:pre-line}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.option{font-size:17px;height:55px}.selected{border-color:#edcc91;color:#ffdfa3;background:#38423e}dialog{background:#112932;color:white;border:1px solid #426068;border-radius:18px;width:min(90%,440px);padding:24px}dialog::backdrop{background:#020a10cc}dialog p{margin:14px 0}details{text-align:left;padding:14px 0}summary{cursor:pointer;color:#efd29c}small{display:block}body{overflow-wrap:anywhere}
+</style><main></main><dialog></dialog><script>
+const main=document.querySelector('main'),dlg=document.querySelector('dialog'),W='狼人',S='预言家',A='女巫',V='村民',roles=[W,S,A,V],key='moonjudge1'
+let g={n:9,voice:true},pick=null,privateView=false,timer,seconds
+try{g=JSON.parse(localStorage.getItem(key))||g}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(g))}catch{}}
+function btn(t,f,c='primary',off=false){return `<button class="${c}" onclick="${f}" ${off?'disabled':''}>${t}</button>`}
+function art(){
+let seed=23,r=()=> (seed=seed*16807%2147483647)/2147483647,trees=''
+for(let j=0;j<3;j++)for(let x=-5;x<510;x+=4+r()*9){let y=235+j*32+32*Math.sin(x/95)-x*.06,h=12+r()*46+j*8;trees+=`<use href="#pine" transform="translate(${x} ${y-h}) scale(${h/85})" fill="${['#215059','#143943','#0a1c23'][j]}"/>`}
+return `<svg viewBox="0 0 500 310" aria-hidden="true"><defs><radialGradient id="sky" cx=".74" cy=".44" r=".71"><stop stop-color="#71aeaa"/><stop offset=".52" stop-color="#184450"/><stop offset="1" stop-color="#091b25"/></radialGradient><path id="pine" d="M0 0L-8 29 -4 27 -13 48 -7 45 -18 66 -10 62 -22 85 -3 80 -3 250H3V80L22 85 10 62 18 66 7 45 13 48 4 27 8 29Z"/></defs><rect width="500" height="310" fill="url(#sky)"/>${Array.from({length:125},()=>`<circle fill="#fff7cf" opacity="${r()}" cx="${r()*500}" cy="${r()*210}" r="${.3+r()}"/>`).join('')}
+<circle cx="368" cy="137" r="81" fill="#fff1c6" opacity=".09"/><circle cx="368" cy="137" r="71" fill="#ffeabd"/><path fill="#377078" d="M0 192L70 165 143 211 253 149 265 156 302 130 401 208 473 127 500 152V310H0Z"/><path fill="#27545e" d="M0 151L93 219 171 182 210 211 285 179 355 222 500 158V310H0Z"/>${trees}
+<path fill="#081a21" d="M286 227L319 212 358 208 393 201 448 200 500 170V310H282L323 269 340 242Z"/>
+<path fill="#081a21" d="M341 214L348 207 347 168 338 175 343 158 337 163 346 140 341 130 324 116 330 113 342 118 328 107 329 101 352 109 365 110 376 101 373 116 384 111 379 126 389 142 382 140 397 157 Q428 162 434 177 Q446 199 471 185 Q462 211 434 197L426 189 426 202 413 205 415 199 410 184 403 191 399 206 387 208 393 200 398 179 Q382 185 369 178L365 208 357 212 360 202 358 175 353 211Z"/><path fill="#f7d492" d="M347 115l7 2 -4 1Z"/><path fill="#0a1c23" d="M0 282L198 273 360 286 500 265V310H0Z"/></svg>`}
+const icons=['M5 6L19 14 29 14 43 6 39 25 24 43 9 25Z M5 6L17 27 24 43 31 27 43 6 M13 21L20 24M35 21L28 24 M21 34H27L24 37Z','M3 24Q24 0 45 24Q24 48 3 24ZM24 16A8 8 0 1 0 24.1 16ZM24 4V9M9 10L13 14M39 10L35 14M24 39V44','M18 5H30V10H18ZM20 10V18L8 34Q5 42 14 42H34Q43 42 40 34L28 18V10 M14 27Q20 23 25 27T35 27M9 12V20M5 16H13M36 7V13M33 10H39','M5 24L24 7 43 24M10 21V40H38V21M20 40V27H28V40M31 13V8H36V18']
+function icon(i){return `<svg viewBox="0 0 48 48" style="max-width:80px;margin-inline:auto"><path fill="none" stroke="${['#f69488','#95d6ee','#c5a7ec','#f3cf89'][i]}" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" d="${icons[i]}"/></svg>`}
+const wolves=n=>n<9?2:n<12?3:4
+function voice(){g.voice=!g.voice;window.speechSynthesis?.cancel();save();draw();if(g.voice&&!g.phase)say('语音法官已开启')}
+function say(t){if(g.voice&&window.speechSynthesis){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';speechSynthesis.speak(u)}}
+function rules(){dlg.innerHTML='<h2>游戏规则</h2><p>6–12 人围坐，按顺时针编号。每人只看自己的屏幕，操作完遮住内容再传递。请尽量保持相同的操作时间。</p><p>每晚传两轮。首轮狼人各投一票，得票最多的非狼成为目标，平票随机。预言家可查验一人的阵营。次轮女巫可用解药或毒药，各限一次，每晚限一瓶，仅首夜可自救。其他玩家按提示等待。</p><p>白天公开死讯，出局不翻牌。讨论后匿名投票，可弃票。平票时由候选人以外的玩家复投，再平票或全员弃票则无人出局。</p><p>狼人全部出局，好人胜。存活狼人达到或超过其余人数，狼人胜。</p>'+btn('知道了','dlg.close()');dlg.showModal()}
+function reset(){if(!g.phase||confirm('确定结束本局并清除进度？')){window.speechSynthesis?.cancel();g={n:g.n,voice:g.voice};go(null)}}
+function go(phase,msg=''){g.phase=phase;pick=null;privateView=false;save();draw();if(msg)say(msg);window.scrollTo(0,0)}
+function start(){delete g.checked;let w=wolves(g.n);g.r=[S,A,...Array(w).fill(W),...Array(g.n-w-2).fill(V)];for(let i=g.n-1;i;i--){let j=Math.floor(Math.random()*(i+1));[g.r[i],g.r[j]]=[g.r[j],g.r[i]]}
+Object.assign(g,{live:g.r.map((_,i)=>i),day:0,heal:true,poison:true,log:[]});round('deal','请从一号开始，依次查看身份')}
+function round(p,msg){g.queue=g.live.filter(i=>p!='tie'||!g.tie.includes(i));g.votes=[];go(p,msg)}
+function night(){g.day++;g.dead=[];round('first','天黑了，请依次传递手机，完成第一轮操作')}
+const label=i=>(i+1)+' 号',names=a=>a.map(label).join('、'),others=i=>g.live.filter(x=>x!==i)
+function topVotes(){let a=[...new Set(g.votes)],count=i=>g.votes.filter(x=>x===i).length;return a.filter(i=>count(i)===Math.max(...a.map(count)))}
+function next(){delete g.checked;g.queue.shift();let p=g.phase;if(g.queue.length)return go(p)
+if(p=='deal')return night()
+if(p=='first'){let a=topVotes();g.target=a[Math.floor(Math.random()*a.length)];g.dead=[g.target];return round('second','请依次完成第二轮操作')}
+if(p=='second')return settle(true)
+let a=topVotes();if(p=='vote'&&a.length>1&&a.length<g.live.length){g.tie=a;return go('debate',names(a)+'平票，请再次发言')}
+g.dead=a.length==1?a:[];settle(false)}
+function settle(morning){g.live=g.live.filter(i=>!g.dead.includes(i));let w=g.live.filter(i=>g.r[i]==W).length;g.win=!w?'好人阵营获胜':w*2>=g.live.length?'狼人阵营获胜':''
+g.news=morning?(g.dead.length?names([...g.dead].sort((a,b)=>a-b))+' 昨夜出局':'昨夜是平安夜'):(g.dead.length?names(g.dead)+' 被放逐':g.votes.length?'平票，无人出局':'全部弃票，无人出局')
+g.log.push('第 '+g.day+(morning?' 夜 · ':' 天 · ')+g.news);go(morning?'dawn':'result',(morning?'天亮了。':'投票结束。')+g.news+'。'+g.win)}
+function choose(x){pick=x;draw()}
+function submit(){let i=g.queue[0],p=g.phase,r=g.r[i]
+if(p=='first'&&r==S){g.checked=pick;save();main.querySelector('.play').innerHTML=icon(1)+'<h2>'+label(pick)+(g.r[pick]==W?' 是狼人':' 是好人')+'</h2>'+btn('隐藏并传递','next()');return}
+if(p=='second'&&r==A){if(pick==-2){g.heal=false;g.dead=[]}else if(pick>=0){g.poison=false;g.dead.push(pick)}}
+else if(pick>=0)g.votes.push(pick);next()}
+function action(i){let p=g.phase,r=g.r[i],a=[],t='',extra=[],h=''
+if(p=='first'&&g.checked!=null)return icon(1)+'<h2>'+label(g.checked)+(g.r[g.checked]==W?' 是狼人':' 是好人')+'</h2>'+btn('隐藏并传递','next()');if(p=='deal')return icon(roles.indexOf(r))+'<h2>'+r+'</h2><p>'+({狼人:'同伴为 '+names(others(i).filter(x=>g.r[x]==W)),预言家:'每晚查验一位玩家的阵营',女巫:'你有一瓶解药和一瓶毒药',村民:'通过发言和投票找出狼人'})[r]+'</p>'+btn('记住了，隐藏身份','next()')
+if(p=='first'&&r==W){a=g.live.filter(x=>g.r[x]!=W);t='狼人 · 选择袭击目标';h='存活狼人为 '+names(g.live.filter(x=>g.r[x]==W))}
+else if(p=='first'&&r==S){a=others(i);t='预言家 · 选择查验对象'}
+else if(p=='second'&&r==A){t='女巫 · 选择药剂';h=g.heal?label(g.target)+' 遭到袭击':'解药已用，无法查看袭击目标';if(g.heal&&(g.day==1||i!=g.target))extra.push([-2,'使用解药']);else if(g.heal)h+='，本夜不可自救';if(g.poison){a=others(i);h+='。选择座号使用毒药'}else h+='。毒药已用';extra.push([-1,'不用药'])}
+else if(['vote','tie'].includes(p)){t='选择放逐对象';a=p=='tie'?g.tie:others(i);extra.push([-1,'弃票'])}
+else return '<h2>静候天亮</h2><p>本轮无需行动，请默数五秒后传递。</p>'+btn('隐藏并传递','next()')
+return '<h3>'+t+'</h3><p>'+h+'</p><div class="grid">'+[...a.map(x=>[x,label(x)]),...extra].map(([x,l])=>btn(l,'choose('+x+')','option '+(pick===x?'selected':''))).join('')+'</div>'+btn(p=='first'&&r==S?'查看结果':p=='second'&&pick>=0&&pick!==null?'确认对 '+label(pick)+' 使用毒药':'确认并隐藏','submit()','primary',pick===null)}
+function tick(){clearInterval(timer);seconds=60;let el=document.querySelector('#time');el.textContent='剩余 60 秒';timer=setInterval(()=>{el.textContent='剩余 '+(--seconds)+' 秒';if(!seconds){clearInterval(timer);say('发言时间到')}},1000)}
+function screen(){let p=g.phase,i=g.queue[0],live='<p class="muted">存活 '+g.live.length+' 人<br>'+names(g.live)+'</p>'
+if(p=='end')return '<h2>'+g.win+'</h2><div class="grid">'+g.r.map((r,i)=>'<div class="card">'+icon(roles.indexOf(r))+label(i)+' · '+r+'</div>').join('')+'</div>'+g.log.join('<br>')+btn('再来一局','reset()')
+if(p=='dawn'||p=='result')return '<small>第 '+g.day+' 天 · '+(p=='dawn'?'天亮了':'投票结果')+'</small><h2>'+g.news+'</h2>'+live+(g.win?btn(g.win+' · 查看复盘', "go(\'end\')"):p=='dawn'?btn('开始发言',"go('talk','请存活玩家依次发言')"):btn('进入下一夜','night()'))
+if(p=='talk'||p=='debate')return '<h2>'+(p=='talk'?'自由发言':names(g.tie)+' 平票')+'</h2>'+live+'<p>'+(p=='talk'?'请依次发言，结束后统一投票':'平票玩家再次发言，其余玩家复投')+'</p><div id="time"></div>'+btn('发言计时 · 60 秒','tick()','muted')+btn('开始投票',p=='talk'?"round('vote','请依次投票')":"round('tie','请其余玩家复投')")
+return privateView?action(i):'<small>'+({deal:'身份发放',first:'第 '+g.day+' 夜 · 第一轮',second:'第 '+g.day+' 夜 · 第二轮',vote:'第 '+g.day+' 天 · 放逐投票',tie:'平票复投'})[p]+'</small><h2>请交给 '+label(i)+'</h2><p>请其他玩家移开视线</p>'+btn('我是 '+label(i)+'，查看屏幕','privateView=true;draw()')}
+const scene=art()
+function draw(){clearInterval(timer);let w=wolves(g.n)
+main.innerHTML='<section><header><b>☾ 月 隐</b><div>'+(g.phase?btn(g.voice?'语音开':'语音关','voice()','muted')+btn('退出','reset()','muted'):'')+btn('ⓘ  玩法','rules()','muted')+'</div></header>'+scene+'<aside><h1>狼人杀</h1><div>单机传递 · 语音法官</div></aside></section>'+(g.phase?'<div class="play">'+screen()+'</div>':`<article><div class="row"><div><h3>玩家人数</h3><small>支持 6–12 人</small></div><div class="step">${btn('−','g.n--;save();draw()','',g.n<=6)}<b>${g.n}</b>${btn('+','g.n++;save();draw()','',g.n>=12)}</div></div><div class="roles">${roles.map((r,i)=>'<div class="card">'+icon(i)+r+' × '+[w,1,1,g.n-w-2][i]+'</div>').join('')}</div><div class="line row"><div><b>语音法官</b><small>${window.speechSynthesis?'仅播报公开流程和结果':'当前浏览器仅支持文字提示'}</small></div><button aria-label="语音法官" role="switch" aria-checked="${g.voice}" class="switch ${g.voice?'on':''}" onclick="voice()"></button></div>${btn('开始游戏','start()')}<div class="center muted">围坐一圈，从 1 号起顺时针传递手机</div></article>`)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&privateView){privateView=false;pick=null;draw()}})
+draw()
+</script></html>

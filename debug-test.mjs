@@ -5,6 +5,8 @@ const html=fs.readFileSync('debug.html','utf8')
 assert.doesNotMatch(html,/fetch\(|localStorage|workers\.dev/)
 assert.match(fs.readFileSync('index.html','utf8'),/href=".\/debug.html"/)
 let el={},ctx=vm.createContext({crypto,structuredClone,document:{querySelector:()=>el},assert})
+Object.defineProperty(ctx,'top',{value:ctx,writable:false,configurable:false})
+assert.doesNotMatch(html,/function top\(/)
 vm.runInContext(html.split('<script>')[1].split('</script>')[0],ctx)
 vm.runInContext(`
 for(let b of [0,1,2,3,4]){

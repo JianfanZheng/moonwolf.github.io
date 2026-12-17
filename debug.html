@@ -83,7 +83,7 @@ for(let i=n-1;i;i--){let j=rand(i+1);[g.roles[j],g.roles[i]]=[g.roles[i],g.roles
 Object.assign(g,{live:g.ids.map((_,i)=>i),day:0,heal:true,poison:true,log:[],checks:[],news:'',win:''});phase(g,'deal',45)
 }
 function night(g){g.day++;g.dead=[];phase(g,'night',50)}
-function top(g){let a=Object.values(g.actions).filter(x=>x>=0),count=i=>a.filter(x=>x===i).length;return [...new Set(a)].filter(i=>count(i)==Math.max(...a.map(count)))}
+function leadingVotes(g){let a=Object.values(g.actions).filter(x=>x>=0),count=i=>a.filter(x=>x===i).length;return [...new Set(a)].filter(i=>count(i)==Math.max(...a.map(count)))}
 function eligible(g){if(g.p==='shot')return [g.shooter];return g.live.filter(i=>!['vote','tie'].includes(g.p)||i!==g.fool&&(g.p!='tie'||!g.tie.includes(i)))}
 function choices(g,i){
 let r=g.roles[i],others=g.live.filter(x=>x!==i)
@@ -161,7 +161,7 @@ if(x>=0)g.checks.push('第 '+g.day+' 夜 · '+num(x)+(wolf(g.roles[x])?' 是狼�
 g.guard=g.actions[g.roles.indexOf('守卫')]??-1
 g.charm=-1
 for(let i of g.live)if(!wolf(g.roles[i]))delete g.actions[i]
-let a=top(g);g.target=a.length?a[rand(a.length)]:null
+let a=leadingVotes(g);g.target=a.length?a[rand(a.length)]:null
 if(g.roles.includes('狼美人'))phase(g,'charm',30)
 else if(g.roles.includes(A))phase(g,'witch',40)
 else{g.actions={};resolveNight(g)}
@@ -176,7 +176,7 @@ finish(g);break}
 case 'talk':phase(g,'vote',45);break
 case 'debate':phase(g,'tie',35);break
 case 'tie':case 'vote':{
-let a=top(g)
+let a=leadingVotes(g)
 if(g.p=='vote'&&a.length>1&&g.live.some(i=>i!==g.fool&&!a.includes(i))){g.tie=a;g.news=names(a)+' 平票，请再次发言';phase(g,'debate',60);break}
 g.dead=a.length===1?a:[];settle(g,false);break}
 }}

@@ -1,0 +1,275 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#081820"><title>月隐 · 单机调试</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06131a;color:#edf4ee;font:16px/1.6 system-ui,sans-serif}main{max-width:560px;margin:auto;min-height:100svh;background:#0a1c23;padding-bottom:30px}header{display:flex;align-items:center;justify-content:space-between;padding:17px 5%;position:absolute;top:0;width:100%;z-index:1}button{font:inherit;cursor:pointer;border:0;color:inherit;background:transparent;padding:9px;touch-action:manipulation}button:active{transform:scale(.97)}button:disabled{opacity:.35}header button,.muted,small{color:#b4c9c9;font-size:14px}header b{letter-spacing:3px;color:#f4daa5}section{position:relative}svg{display:block;width:100%}h1,h2,h3,p{margin:0}h1,h2{font-family:"Songti SC",SimSun,serif}h1{font-size:clamp(38px,11vw,60px);letter-spacing:5px;line-height:1.4;text-shadow:0 2px 15px #031721}aside{position:absolute;top:36%;left:6%}aside div{color:#edd5a1;letter-spacing:3px;font-size:14px}article{padding:0 6%;position:relative;margin-top:-3%}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.step{display:flex;align-items:center;gap:18px}.step button,.option{border:1px solid #416167;border-radius:12px;background:#142d35;min-width:44px;height:44px;padding:0;font-size:23px}.step b{font-size:26px;min-width:35px;text-align:center}.roles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 21px}.card{background:linear-gradient(#203c44,#10262f);border:1px solid #324f57;border-radius:13px;text-align:center;padding:13px 0;font-size:14px}.card svg{width:52px;margin:0 auto 7px}.card:first-child{background:linear-gradient(#462e37,#28222a);border-color:#69414a}.line{border-top:1px solid #274149;padding:17px 0}.primary{display:block;background:linear-gradient(110deg,#ffe7b1,#e6be79);font-weight:700;color:#22251f;padding:14px;width:100%;border-radius:14px;margin:15px 0 8px;font-size:18px;letter-spacing:2px}.switch{border-radius:30px;width:50px;background:#42575a;padding:4px}.switch:before{content:"";display:block;width:23px;height:23px;border-radius:100%;background:white}.on{background:#55b7a8}.on:before{margin-left:auto}.center{text-align:center}.play{padding:25px 6%;text-align:center}.play h2{font-size:32px;margin:10px 0;color:#f7db9e}.play p{margin:14px 0;white-space:pre-line}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.option{font-size:17px;height:55px}.selected{border-color:#edcc91;color:#ffdfa3;background:#38423e}dialog{background:#112932;color:white;border:1px solid #426068;border-radius:18px;width:min(90%,440px);padding:24px}dialog::backdrop{background:#020a10cc}dialog p{margin:14px 0}details{text-align:left;padding:14px 0}summary{cursor:pointer;color:#efd29c}small{display:block}body{overflow-wrap:anywhere}
+.boards{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:10px 0 16px}.boards button{padding:9px}.boards button:last-child{grid-column:span 2}.boards button:last-child small{display:inline;margin-left:12px}.row>.option{flex:1;margin:10px 0}dialog{max-height:85svh;overflow:auto}input{width:100%;background:#112c36;border:1px solid #44626b;border-radius:12px;color:white;padding:14px;font:inherit;text-transform:uppercase;letter-spacing:2px}.qr{max-width:208px;margin:12px auto;background:white;border-radius:12px;overflow:hidden}.seat{padding:10px 0;border-radius:10px;background:#14303a}.mine{color:#ffdb92;outline:1px solid}.dim{opacity:.5}.play{padding-top:0}.play h2{font-size:26px}.grid{margin:14px 0}input+.option{width:100%;margin-top:12px}.option{height:auto;min-height:48px}.short svg{margin-top:-10%}.short{overflow:hidden}.short aside{display:none}.short header{background:#081920ce}.short>svg{height:170px;object-fit:cover}.qr svg{height:auto;width:100%}#warn{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#762f3c;color:white;border-radius:10px;padding:12px;width:max-content;max-width:92%}#warn:empty{display:none}button{min-height:44px}.switch{min-height:0}summary{padding:10px}#clock{font-variant-numeric:tabular-nums;color:#ffdb99}h3{margin:10px 0}
+.profile{border-bottom:1px solid #315059;margin-bottom:12px;padding:0 0 6px;text-align:left}.profile button{color:#f6d599;white-space:nowrap}.profile b{min-width:0}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid button{white-space:normal;overflow-wrap:anywhere;min-width:0;padding:6px}.seat,.grid button{line-height:1.45}#nick{text-transform:none;letter-spacing:normal;margin:16px 0 8px}#nameError{color:#ffb294}bdi{overflow-wrap:anywhere}a{color:#a6dcdb}.grid .option{font-size:14px}.red{color:#ffa7a0}.play>small{margin:8px 0 14px}.play h2{font-size:22px}</style><main></main><dialog></dialog><div id="warn" role="status"></div><script>function art(){
+let seed=23,r=()=> (seed=seed*16807%2147483647)/2147483647,trees=''
+for(let j=0;j<3;j++)for(let x=-5;x<510;x+=4+r()*9){let y=235+j*32+32*Math.sin(x/95)-x*.06,h=12+r()*46+j*8;trees+=`<use href="#pine" transform="translate(${x} ${y-h}) scale(${h/85})" fill="${['#215059','#143943','#0a1c23'][j]}"/>`}
+return `<svg viewBox="0 0 500 310" aria-hidden="true"><defs><radialGradient id="sky" cx=".74" cy=".44" r=".71"><stop stop-color="#71aeaa"/><stop offset=".52" stop-color="#184450"/><stop offset="1" stop-color="#091b25"/></radialGradient><path id="pine" d="M0 0L-8 29 -4 27 -13 48 -7 45 -18 66 -10 62 -22 85 -3 80 -3 250H3V80L22 85 10 62 18 66 7 45 13 48 4 27 8 29Z"/></defs><rect width="500" height="310" fill="url(#sky)"/>${Array.from({length:125},()=>`<circle fill="#fff7cf" opacity="${r()}" cx="${r()*500}" cy="${r()*210}" r="${.3+r()}"/>`).join('')}
+<circle cx="368" cy="137" r="81" fill="#fff1c6" opacity=".09"/><circle cx="368" cy="137" r="71" fill="#ffeabd"/><path fill="#377078" d="M0 192L70 165 143 211 253 149 265 156 302 130 401 208 473 127 500 152V310H0Z"/><path fill="#27545e" d="M0 151L93 219 171 182 210 211 285 179 355 222 500 158V310H0Z"/>${trees}
+<path fill="#081a21" d="M286 227L319 212 358 208 393 201 448 200 500 170V310H282L323 269 340 242Z"/>
+<path fill="#081a21" d="M341 214L348 207 347 168 338 175 343 158 337 163 346 140 341 130 324 116 330 113 342 118 328 107 329 101 352 109 365 110 376 101 373 116 384 111 379 126 389 142 382 140 397 157 Q428 162 434 177 Q446 199 471 185 Q462 211 434 197L426 189 426 202 413 205 415 199 410 184 403 191 399 206 387 208 393 200 398 179 Q382 185 369 178L365 208 357 212 360 202 358 175 353 211Z"/><path fill="#f7d492" d="M347 115l7 2 -4 1Z"/><path fill="#0a1c23" d="M0 282L198 273 360 286 500 265V310H0Z"/></svg>`}
+
+const main=document.querySelector('main'),dlg=document.querySelector('dialog'),scene=art(),warn=document.querySelector('#warn')
+const boards=['经典局','狼王守卫','狼美人骑士','白狼王守卫','基础局']
+const special=['','狼王','狼美人','白狼王']
+function wolf(r){return r==='狼人'||!!r&&special.includes(r)}
+function deck(n,b=0,guard=false){
+let w=b===4?(n<9?2:n<12?3:4):n<=7?2:n<=11?3:n<=14?4:5
+let gods=['预言家']
+if(b===4)gods.push('女巫')
+else if(b)gods.push('女巫','猎人',b===2?'骑士':'守卫')
+else if(n===6)gods.push('守卫')
+else if(n===7)gods.push('猎人','白痴')
+else{
+gods.push('女巫')
+if(n>=14)gods.push('猎人','守卫')
+else if(n>=9)gods.push(guard?'守卫':'猎人')
+if(n===8||n>=11)gods.push('白痴')
+}
+let pack=Array(w).fill('狼人')
+if(special[b])pack[0]=special[b]
+return [...pack,...gods,...Array(n-w-gods.length).fill('村民')]
+}
+
+let board=0,useGuard=false
+function setup(b){board=b;if(special[b])n=12;if(b===4)n=Math.min(n,12);draw()}
+function lineup(n,b,u){
+let cards=deck(n,b,u)
+return [...new Set(cards)].map(r=>{let c=cards.filter(x=>x===r).length;return r+(c>1?' × '+c:'')}).join(' · ')
+}
+function panel(){
+let fixed=!!special[board]
+return '<h3>选择板子</h3><div class="boards">'+boards.map((t,b)=>button(t+'<small>'+(special[b]?'12 人':b?'6–12 人':'6–15 人')+'</small>','setup('+b+')','option '+(board===b?'selected':''))).join('')+'</div><div class="row"><h3>玩家人数</h3>'+(fixed?'<b>12 人</b>':'<div class="step">'+button('−','n--;draw()','',n<=6)+'<b>'+n+'</b>'+button('+','n++;draw()','',n>=(board===4?12:15))+'</div>')+'</div>'+(!board&&n>=9&&n<=13?'<div class="row">'+[false,true].map(u=>button(u?'守卫版':'猎人版','useGuard='+u+';draw()','option '+(u===useGuard?'selected':''))).join('')+'</div>':'')+'<p class="muted">'+lineup(n,board,useGuard)+'</p>'
+}
+function skillPanel(){
+if(!s.skill||!openCard)return ''
+return '<h3>'+s.skill+'</h3><div class="grid">'+s.live.filter(x=>x!==s.i).map(x=>button(seat(x),'selectSeat('+x+')','option '+(choice===x?'selected':''))).join('')+'</div>'+button('确认'+s.skill,"send('skill',choice)",'primary',choice===null)
+}
+let n=9,code='',s=null,busy=false,openCard=false,choice=null,voice=true,last='',deadline=0,notice,err=false
+const titles={shot:'出局技能',charm:'魅惑阶段',deal:'确认身份',night:'夜幕降临',witch:'夜间行动',talk:'天亮了',vote:'放逐投票',debate:'平票发言',tie:'再次投票',result:'投票结果',end:'游戏结束'}
+function safeName(name){return '<bdi>'+name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')+'</bdi>'}
+const seat=i=>(i+1)+' 号'+(s?.nicknames?.[i]?' '+safeName(s.nicknames[i]):''),list=a=>a.map(seat).join('、'),button=(t,f,c='primary',off=false)=>'<button class="'+c+'" onclick="'+f+'" '+(off?'disabled':'')+'>'+t+'</button>'
+function notify(t){clearTimeout(notice);warn.textContent=t;notice=setTimeout(()=>warn.textContent='',3500)}
+function selectSeat(i){choice=i;draw()}
+function game(){
+let {p,role,i,options,live,news,win,log}=s
+if(p==='end')return '<h2>'+win+'</h2><div class="grid">'+s.roles.map((r,j)=>'<div class="seat">'+seat(j)+' '+r+'</div>').join('')+'</div>'+log.join('<br>')+button('返回首页','home()')
+let alive=live.includes(i),night=['night','witch','charm'].includes(p),secret=night||p==='deal',can=options.length>0
+let h='<div class="row"><small>'+seat(i)+(alive?' · 存活':' · 已出局')+'</small><span id="clock"></span></div><h2>'+(s.day?'第 '+s.day+(night?' 夜':' 天')+' · ':'')+titles[p]+'</h2>'
+h+='<small>'+boards[s.board]+(s.fool!=null?' · '+seat(s.fool)+' 白痴已翻牌':'')+'</small>'
+if(p==='shot')h+='<p>'+news+'，等待 '+seat(s.shooter)+' 选择是否开枪</p>'
+if(['talk','result','debate'].includes(p))h+='<p>'+news+'</p>'
+h+='<small>存活座位 · '+list(live)+'</small>'+button(openCard?'隐藏身份':'查看我的身份','openCard=!openCard;draw()','muted')
+if(openCard)h+='<h3>'+role+'</h3>'+(s.pack?'狼人座位 · '+list(s.pack):'')+(s.checks?s.checks.join('<br>'):'')+(s.hint||'')
+h+=skillPanel()
+if(can&&(!secret||openCard)){
+let text=p==='deal'?'请记住身份':options[0]===-3?'本轮无需行动':p==='shot'?'选择开枪目标':p==='charm'?'选择魅惑对象':p==='night'?(wolf(role)?'选择袭击目标':role==='守卫'?'选择守护对象，不可连守':'选择查验对象'):p==='witch'?'选择座号使用毒药，或选择下方操作':'请选择放逐对象'
+h+='<p>'+text+'</p>'
+if(options[0]===-3)h+=button('确认并隐藏',"send('act',-3)")
+else h+='<div class="grid">'+options.map(x=>button(x>=0?seat(x):x===-2?'用解药':p==='witch'?'不用药':p==='shot'?'不开枪':p==='charm'?'不魅惑':p==='night'?'空守':'弃票','selectSeat('+x+')','option '+(choice===x?'selected':''))).join('')+'</div>'+button(p==='witch'&&choice!=null&&choice>=0?'确认毒杀 '+seat(choice):'确认提交',"send('act',choice)",'primary',choice===null)
+}else if(can)h+='<p>请查看身份并完成操作</p>'
+else if(['talk','result','debate'].includes(p))h+='<p>'+(p==='result'?'即将进入下一夜':'请在现场依次发言')+'</p>'+(i===0?button(p==='result'?'进入下一夜':'结束发言，开始投票',"send('next')"):'')
+else h+='<p>'+(s.done?'已提交，请等待其他玩家':alive?(i===s.fool?'已翻牌，不能投票':'正在等待其他玩家'):'你已出局，请安静观战')+'</p>'
+return h+'<small>本地调试 · 手动推进</small>'
+}
+const W='狼人',A='女巫',S='预言家',V='村民',num=i=>(i+1)+'号',names=a=>a.map(num).join('、'),rand=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n
+function check(ok,msg='操作无效，请刷新'){if(!ok)throw Error(msg)}
+function phase(g,p,sec=0){g.p=p;g.turn++;g.until=sec?Date.now()+sec*1000:0;g.actions={}}
+function deal(g){
+let n=g.ids.length
+g.roles=deck(n,g.board??4,g.useGuard)
+for(let i=n-1;i;i--){let j=rand(i+1);[g.roles[j],g.roles[i]]=[g.roles[i],g.roles[j]]}
+Object.assign(g,{live:g.ids.map((_,i)=>i),day:0,heal:true,poison:true,log:[],checks:[],news:'',win:''});phase(g,'deal',45)
+}
+function night(g){g.day++;g.dead=[];phase(g,'night',50)}
+function top(g){let a=Object.values(g.actions).filter(x=>x>=0),count=i=>a.filter(x=>x===i).length;return [...new Set(a)].filter(i=>count(i)==Math.max(...a.map(count)))}
+function eligible(g){if(g.p==='shot')return [g.shooter];return g.live.filter(i=>!['vote','tie'].includes(g.p)||i!==g.fool&&(g.p!='tie'||!g.tie.includes(i)))}
+function choices(g,i){
+let r=g.roles[i],others=g.live.filter(x=>x!==i)
+if(!eligible(g).includes(i))return []
+switch(g.p){
+case 'deal':return [-3]
+case 'night':return wolf(r)?others.filter(x=>!wolf(g.roles[x])):r===S?others:r==='守卫'?[...g.live.filter(x=>x!==g.guard),-1]:[-3]
+case 'charm':return r==='狼美人'?[...others.filter(x=>!wolf(g.roles[x])),-1]:[-3]
+case 'shot':return [...others,-1]
+case 'witch':return r===A?[...(g.heal&&g.target!=null&&(g.target!=i||g.day==1)?[-2]:[]),...(g.poison?others:[]),-1]:[-3]
+case 'vote':case 'tie':return [...(g.p=='tie'?g.tie:others),-1]
+default:return []
+}}
+function finish(g){
+let w=g.live.filter(i=>wolf(g.roles[i])).length
+g.win=!w?'好人阵营获胜':w*2>=g.live.length?'狼人阵营获胜':''
+g.log.push('第 '+g.day+(g.after==='talk'?' 夜 · ':' 天 · ')+g.news)
+if(g.shooters.length){
+g.shooter=g.shooters.shift();g.win=''
+phase(g,'shot',30);return
+}
+phase(g,g.win?'end':g.after,g.win?0:g.after==='talk'?180:12)
+}
+function removeSeats(g,dead,why){
+for(let i of new Set(dead)){
+if(!g.live.includes(i))continue
+g.live=g.live.filter(j=>j!==i)
+let r=g.roles[i]
+if((r==='猎人'||r==='狼王')&&['night','vote','shot'].includes(why)&&!(why==='night'&&i===g.poisoned))g.shooters.push(i)
+}}
+function settle(g,dawn){
+g.after=dawn?'talk':'result';g.shooters=[]
+let x=g.dead[0]
+g.news=g.dead.length?names([...g.dead].sort((a,b)=>a-b))+(dawn?' 昨夜出局':' 被放逐'):dawn?'昨夜是平安夜':'本轮无人出局'
+if(!dawn&&g.roles[x]==='白痴'&&g.fool==null){
+g.fool=x;g.news=num(x)+' 翻牌为白痴，免于此次放逐，失去投票权'
+}else{
+removeSeats(g,g.dead,dawn?'night':'vote')
+if(!dawn&&g.roles[x]==='狼美人'&&g.live.includes(g.charm)){
+removeSeats(g,[g.charm],'charm');g.news+='，'+num(g.charm)+' 殉情出局'
+}}
+finish(g)
+}
+function daylight(g,i,x){
+check(g.p==='talk'&&g.live.includes(i)&&g.live.includes(x)&&x!==i)
+let r=g.roles[i]
+g.shooters=[];g.after='result'
+if(r==='骑士'&&!g.duel){
+g.duel=true
+let hit=wolf(g.roles[x]),dead=hit?x:i
+g.news=num(i)+' 骑士决斗 '+num(x)+'，'+num(dead)+' 出局'
+removeSeats(g,[dead],'duel')
+if(!hit)g.after='talk'
+}else{
+check(r==='白狼王')
+g.news=num(i)+' 白狼王自爆，带走 '+num(x)
+removeSeats(g,[i,x],'blast')
+}
+finish(g)
+}
+function resolveNight(g){
+let x=g.actions[g.roles.indexOf(A)]
+g.dead=[];g.poisoned=null
+if(x===-2)g.heal=false
+if(g.target!=null&&((g.guard===g.target)===(x===-2)))g.dead.push(g.target)
+if(x>=0){g.poison=false;g.poisoned=x;if(!g.dead.includes(x))g.dead.push(x)}
+settle(g,true)
+}
+function advance(g){
+switch(g.p){
+case 'deal':case 'result':night(g);break
+case 'night':{
+let x=g.actions[g.roles.indexOf(S)]
+if(x>=0)g.checks.push('第 '+g.day+' 夜 · '+num(x)+(wolf(g.roles[x])?' 是狼人':' 是好人'))
+g.guard=g.actions[g.roles.indexOf('守卫')]??-1
+g.charm=-1
+for(let i of g.live)if(!wolf(g.roles[i]))delete g.actions[i]
+let a=top(g);g.target=a.length?a[rand(a.length)]:null
+if(g.roles.includes('狼美人'))phase(g,'charm',30)
+else if(g.roles.includes(A))phase(g,'witch',40)
+else{g.actions={};resolveNight(g)}
+break}
+case 'charm':g.charm=g.actions[g.roles.indexOf('狼美人')]??-1;phase(g,'witch',40);break
+case 'witch':resolveNight(g);break
+case 'shot':{
+let x=g.actions[g.shooter]
+g.news=num(g.shooter)+' '+g.roles[g.shooter]+(x>=0?' 开枪带走 '+num(x):' 放弃开枪')
+if(x>=0)removeSeats(g,[x],'shot')
+finish(g);break}
+case 'talk':phase(g,'vote',45);break
+case 'debate':phase(g,'tie',35);break
+case 'tie':case 'vote':{
+let a=top(g)
+if(g.p=='vote'&&a.length>1&&g.live.some(i=>i!==g.fool&&!a.includes(i))){g.tie=a;g.news=names(a)+' 平票，请再次发言';phase(g,'debate',60);break}
+g.dead=a.length===1?a:[];settle(g,false);break}
+}}
+function view(g,i){
+let {p,turn,day,live,news,win,log,until,n}=g,r=g.roles?.[i]
+let v={nicknames:g.nicknames??g.ids.map(()=>''),board:g.board??4,useGuard:!!g.useGuard,p,turn,day,live,news,win,log,n,i,count:g.ids.length,seconds:Math.max(0,Math.ceil((until-Date.now())/1000))}
+if(p==='lobby')return v
+v.role=r;v.done=i in g.actions;v.options=v.done?[]:choices(g,i)
+if(wolf(r))v.pack=g.roles.flatMap((x,j)=>wolf(x)?[j]:[])
+if(p==='talk'&&live.includes(i)&&(r==='白狼王'||r==='骑士'&&!g.duel))v.skill=r==='骑士'?'翻牌决斗':'自爆带人'
+if(p==='shot')v.shooter=g.shooter
+v.fool=g.fool
+if(r===S)v.checks=g.checks
+if(r===A&&p==='witch'&&live.includes(i))v.hint=(g.heal?(g.target==null?'无人遭袭':num(g.target)+' 遭袭'+(g.target===i&&day>1?'，不可自救':'')):'解药已用')+(g.poison?' · 毒药可用':' · 毒药已用')
+if(p==='end')v.roles=g.roles
+return v
+}
+function nickname(value=''){
+check(typeof value==='string','昵称格式无效')
+let name=value.normalize('NFC').trim()
+check([...name].length<=12&&!/[\p{Cc}\u202a-\u202e\u2066-\u2069]/u.test(name),'昵称最多 12 个字符，不能含控制符')
+return name
+}
+function update(g,b){
+g.nicknames??=g.ids.map(()=>'')
+let i=g.ids.indexOf(b.id),changed=false
+if(i<0){
+check(b.op==='join'&&g.p==='lobby','无法加入，房间已开局或设备凭证不匹配')
+check(g.ids.length<g.n,'房间已满');i=g.ids.push(b.id)-1;g.nicknames.push(nickname(b.name));changed=true
+}
+if(b.op==='rename'){
+check(g.p!=='end'&&typeof b.name==='string','本局已结束')
+g.nicknames[i]=nickname(b.name);changed=true
+}
+if(g.until&&Date.now()>=g.until){advance(g);changed=true}
+else if(b.op==='start'&&g.p==='lobby'&&i===0){check(g.ids.length===g.n,'请等待所有玩家入座');deal(g);changed=true}
+else if(b.op==='leave'&&g.p==='lobby'&&i>0){g.ids.splice(i,1);g.nicknames.splice(i,1);return {changed:true,v:{left:true}}}
+else if(b.turn===g.turn&&b.op==='skill'){daylight(g,i,b.x);changed=true}
+else if(b.turn===g.turn&&b.op==='next'&&i===0&&['talk','debate','result'].includes(g.p)){advance(g);changed=true}
+else if(b.turn===g.turn&&b.op==='act'&&!(i in g.actions)){
+check(choices(g,i).includes(b.x));g.actions[i]=b.x;changed=true
+if(eligible(g).every(j=>j in g.actions))advance(g)
+}
+return {changed,v:view(g,i)}
+}
+
+let sim=null,undoStack=[]
+function home(){sim=null;s=null;undoStack=[];draw()}
+function startTest(){
+ sim={n,board,useGuard,ids:Array.from({length:n},(_,i)=>'test'+i),nicknames:Array(n).fill(''),turn:0}
+ deal(sim);undoStack=[];showSeat(0)
+}
+function showSeat(i){
+ sim.until=0
+ s=view(sim,i);choice=null;openCard=true;draw()
+}
+function remember(){
+ undoStack.push({g:structuredClone(sim),i:s.i})
+ if(undoStack.length>100)undoStack.shift()
+}
+function undo(){let prev=undoStack.pop();sim=prev.g;showSeat(prev.i)}
+function actAs(i,op,x){
+ update(sim,{id:sim.ids[i],op,x,turn:sim.turn})
+ sim.until=0
+}
+function send(op,x){
+ remember()
+ try{actAs(s.i,op,x);showSeat(sim.p==='shot'?sim.shooter:s.i)}
+ catch(e){undo();notify(e.message)}
+}
+function step(auto){
+ remember()
+ const turn=sim.turn
+ if(auto){
+  for(let i of eligible(sim)){
+   if(turn!==sim.turn)break
+   let v=view(sim,i)
+   if(v.options.length)actAs(i,'act',v.options[rand(v.options.length)])
+  }
+ }
+ if(turn===sim.turn)advance(sim)
+ showSeat(sim.p==='shot'?sim.shooter:s.i)
+}
+function draw(){
+ let bar='<div class="row"><b style="color:#ffdc99">☾ 单机调试</b><a href="./">返回联网版</a></div>'
+ if(!sim){
+ main.innerHTML='<article style="padding-top:28px">'+bar+'<h2 style="margin:22px 0 8px">模拟一桌游戏</h2><p class="muted">仅在本机运行，自动补齐玩家。可查看全部身份、切换座位和撤销操作。刷新后清空。</p>'+panel()+button('开始模拟','startTest()')+'</article>';return
+ }
+ let grid=sim.roles.map((r,i)=>{
+ const dead=!sim.live.includes(i),done=i in sim.actions
+ return button((i+1)+' · '+r+'<small>'+(done?'已提交':sim.p==='shot'&&i===sim.shooter?'待开枪':dead?'出局':choices(sim,i).length?'待行动':'存活')+'</small>','showSeat('+i+')','option '+(s.i===i?'selected ':dead?'dim ':'')+(wolf(r)?'red':''))}).join('')
+ let end=sim.p==='end'
+ main.innerHTML='<div class="play" style="padding-top:20px">'+bar+'<div class="row">'+button('重新选板','home()','muted')+button('重新发牌','startTest()','muted')+button('撤销上步','undo()','muted',!undoStack.length)+'</div><small>点击座位切换视角 · 计时暂停</small><div class="grid">'+grid+'</div>'+(end?'':'<div class="row">'+button('模拟剩余行动','step(true)','option')+button('直接结算','step(false)','option')+'</div><small>模拟会随机代选，直接结算会跳过未提交者。</small>')+game()+'</div>'
+}
+draw()
+</script></html>
